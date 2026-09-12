@@ -1,6 +1,8 @@
 import { buildWordBank, baseCategories } from "./data/vocabulary.js?v=20260801-2";
 import { phraseGroups, phraseCount } from "./data/phrases.js?v=20260801-2";
 
+let deferredInstallPrompt = null;
+
 const CUSTOM_WORDS_KEY = "baby-english-custom-words-v1";
 const PROGRESS_KEY = "baby-english-companion-progress-v1";
 const app = document.querySelector("#app");
@@ -254,6 +256,19 @@ function showToast(message) {
   showToast._timer = window.setTimeout(() => toast.classList.remove("show"), 1700);
 }
 
+async function installApp() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    render();
+    return;
+  }
+
+  const isAppleDevice = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+  showToast(isAppleDevice ? "点浏览器分享，再选择添加到主屏幕" : "请打开浏览器菜单，选择添加到主屏幕");
+}
+
 function speak(text, lang = "en-US") {
   if (!("speechSynthesis" in window) || !text) return;
   window.speechSynthesis.cancel();
@@ -300,6 +315,7 @@ function renderScreen(step, words) {
 }
 
 function renderTopBar(words) {
+  const installed = window.matchMedia?.("(display-mode: standalone)")?.matches || window.navigator.standalone;
   return `
     <header class="topbar">
       <button class="brand-button" data-action="go-home" aria-label="回到首页">
@@ -314,6 +330,7 @@ function renderTopBar(words) {
         <span>🔥 ${state.progress.streak} 天</span>
         <span>Day ${state.progress.day}</span>
       </div>
+      <button class="install-button" data-action="install-app" ${installed ? "disabled" : ""}>${installed ? "已安装" : "安装到桌面"}</button>
       <button class="parent-link" data-action="toggle-parent">${state.parentOpen ? "关闭家长区" : "家长区"}</button>
     </header>
   `;
@@ -1030,6 +1047,7 @@ function bindEvents() {
     const action = element.dataset.action;
     if (action === "start-lesson") element.addEventListener("click", startLesson);
     if (action === "go-home") element.addEventListener("click", goHome);
+    if (action === "install-app") element.addEventListener("click", installApp);
     if (action === "open-category") element.addEventListener("click", () => openCategory(element.dataset.categoryKey));
     if (action === "open-word-card") element.addEventListener("click", () => openWordCard(element.dataset.wordId));
     if (action === "back-to-category") {
@@ -1139,6 +1157,21 @@ function escapeAttr(value) {
 function init() {
   refreshWordBank();
   render();
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js?v=20260912-1").catch(() => {});
+  }
 }
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  render();
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  showToast("宝宝英语已经安装到桌面啦");
+  render();
+});
 
 init();
