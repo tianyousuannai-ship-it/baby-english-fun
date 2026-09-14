@@ -1,4 +1,6 @@
-import { iconForWord } from "./word-icons.js";
+import { iconForWord } from "./word-icons.js?v=20260914-1";
+import { extraCategories } from "./extra-vocabulary.js";
+import { wordTranslations } from "./word-translations.js";
 
 const rawCategories = [
   {
@@ -925,19 +927,29 @@ const rawCategories = [
   },
 ];
 
-export const baseCategories = rawCategories.map((category) => ({
+export const baseCategories = [...rawCategories, ...extraCategories].map((category) => ({
   ...category,
-  words: category.words.map((word) => String(word).trim()).filter(Boolean),
+  words: category.words
+    .map((word) => {
+      if (typeof word === "string") {
+        const en = word.trim();
+        return { en, zh: wordTranslations[en.toLowerCase()] || "" };
+      }
+      return { en: String(word.en).trim(), zh: word.zh || wordTranslations[String(word.en).toLowerCase()] || "" };
+    })
+    .filter((word) => word.en),
 }));
 
 export function buildWordBank(base = baseCategories, customWords = []) {
   const list = [];
   base.forEach((category) => {
     category.words.forEach((word, index) => {
+      const en = typeof word === "string" ? word : word.en;
       list.push({
         id: `${category.key}-${index}`,
-        en: word,
-        emoji: iconForWord(word, category.emoji, category.key),
+        en,
+        zh: typeof word === "string" ? wordTranslations[en.toLowerCase()] || "" : word.zh || "",
+        emoji: iconForWord(en, category.emoji, category.key),
         color: category.color,
         categoryKey: category.key,
         categoryLabel: category.labelEn,

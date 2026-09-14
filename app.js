@@ -1,4 +1,4 @@
-import { buildWordBank, baseCategories } from "./data/vocabulary.js?v=20260801-2";
+import { buildWordBank, baseCategories } from "./data/vocabulary.js?v=20260914-1";
 import { phraseGroups, phraseCount } from "./data/phrases.js?v=20260801-2";
 
 let deferredInstallPrompt = null;
@@ -499,6 +499,7 @@ function renderCategoryCards() {
           <button class="browse-word-card" data-action="open-word-card" data-word-id="${word.id}" style="--word-color:${word.color}" aria-label="打开 ${escapeHtml(word.en)} 卡片">
             <span class="browse-word-art" role="img" aria-label="${escapeHtml(word.en)}">${word.emoji}</span>
             <strong>${escapeHtml(word.en)}</strong>
+            <small class="word-translation">${escapeHtml(word.zh || "中文释义待补充")}</small>
             <small>点我听发音</small>
           </button>
         `).join("")}
@@ -523,6 +524,7 @@ function renderWordCard() {
         <p class="eyebrow">Tap to listen · 点卡片听发音</p>
         <div class="flashcard-art" role="img" aria-label="${escapeHtml(word.en)}">${word.emoji}</div>
         <h1>${escapeHtml(word.en)}</h1>
+        <p class="word-translation large-translation">${escapeHtml(word.zh || "中文释义待补充")}</p>
         <p class="word-sentence">This is ${articleFor(word.en)} ${escapeHtml(word.en)}.</p>
         <span class="listen-button">🔊 点卡片再听一次</span>
       </button>
@@ -598,6 +600,7 @@ function renderMiniWord(word) {
     <button class="mini-word" data-action="speak-word" data-word-id="${word.id}" style="--word-color:${word.color}">
       <span role="img" aria-label="${escapeHtml(word.en)}">${word.emoji}</span>
       <strong>${escapeHtml(word.en)}</strong>
+      <small>${escapeHtml(word.zh || "英文卡片")}</small>
     </button>
   `;
 }
@@ -666,6 +669,7 @@ function renderWordStep(step, words) {
       <div class="word-copy">
         <p class="eyebrow">New Word ${index + 1} / 3</p>
         <h2>${escapeHtml(word.en)}</h2>
+        <p class="word-translation lesson-translation">${escapeHtml(word.zh || "中文释义待补充")}</p>
         <p>${escapeHtml(word.categoryLabelZh)} · Teddy 说：This is ${articleFor(word.en)} ${escapeHtml(word.en)}.</p>
       </div>
       <div class="choice-row two">

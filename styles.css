@@ -757,6 +757,12 @@ button:disabled {
   font-weight: 800;
 }
 
+.browse-word-card .word-translation {
+  margin-top: -2px;
+  color: color-mix(in srgb, var(--word-color) 72%, #2b2926);
+  font-size: clamp(17px, 2.2vw, 21px);
+}
+
 .single-card-stage {
   min-height: 690px;
   padding: clamp(18px, 4vw, 36px);
@@ -1071,6 +1077,26 @@ h3 {
 
 .mini-word strong {
   font-size: clamp(17px, 2.6vw, 24px);
+}
+
+.mini-word small,
+.word-translation {
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.mini-word small {
+  font-size: 14px;
+}
+
+.large-translation {
+  margin: -4px 0 2px;
+  font-size: clamp(20px, 3vw, 28px);
+}
+
+.lesson-translation {
+  margin: -4px 0 4px;
+  font-size: clamp(20px, 3vw, 28px);
 }
 
 .home-actions,

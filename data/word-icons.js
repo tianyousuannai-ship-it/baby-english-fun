@@ -1,3 +1,5 @@
+import { extraWordIcons } from "./extra-word-icons.js";
+
 // Generated from an MIT-licensed emoji keyword library, with child-friendly overrides.
 export const wordIcons = {
   "dog": "🐶",
@@ -521,5 +523,6 @@ const categoryWordIcons = {
 
 export function iconForWord(word, fallback = "🖼️", categoryKey = "") {
   const categoryIcon = categoryWordIcons[`${categoryKey}:${word}`];
-  return categoryIcon || wordIcons[word] || wordIcons[String(word).toLowerCase()] || fallback;
+  const normalizedWord = String(word).toLowerCase();
+  return categoryIcon || wordIcons[word] || wordIcons[normalizedWord] || extraWordIcons[normalizedWord] || fallback;
 }
