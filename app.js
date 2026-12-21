@@ -1,4 +1,5 @@
-import { buildWordBank, baseCategories } from "./data/vocabulary.js?v=20260914-1";
+import { buildWordBank, baseCategories } from "./data/vocabulary.js?v=20261221-1";
+import { sentenceFor } from "./data/sentences.js?v=20261221-1";
 import { phraseGroups, phraseCount } from "./data/phrases.js?v=20260801-2";
 
 let deferredInstallPrompt = null;
@@ -75,57 +76,138 @@ const friendCatalog = [
   { id: "dino", emoji: "🦕", name: "Dino", zh: "小恐龙 Dino", needDays: 7 },
 ];
 
+// ask / done 是闯关时 Teddy 说的话，每个场景只搭配同类单词（见 planWorlds）。
 const storyWorlds = [
   {
     id: "fruit-shop",
     emoji: "🧺",
     title: "水果小店",
     titleEn: "Fruit Shop",
-    taskPlace: "basket",
     mission: "把水果放进 Teddy 的小篮子。",
     line: "Let's go to the fruit shop!",
     color: "#ff8a65",
+    question: "What's this?",
+    ask: (en) => `Put the ${en} in the basket!`,
+    done: (en) => `The ${en} is in the basket!`,
   },
   {
     id: "animal-park",
     emoji: "🌳",
     title: "动物公园",
     titleEn: "Animal Park",
-    taskPlace: "park",
     mission: "帮小动物回到公园里。",
     line: "Welcome to the animal park!",
     color: "#57bf7d",
+    question: "What's this?",
+    ask: (en) => `Put the ${en} in the park!`,
+    done: (en) => `The ${en} is in the park!`,
   },
   {
     id: "rainbow-room",
     emoji: "🌈",
     title: "彩虹颜色屋",
     titleEn: "Rainbow Room",
-    taskPlace: "rainbow",
     mission: "找到 Teddy 想要的颜色。",
     line: "Let's play in the rainbow room!",
     color: "#66a6ff",
+    question: "What color is it?",
+    ask: (en) => `Find the color ${en}!`,
+    done: (en) => `You found ${en}!`,
   },
   {
     id: "toy-room",
     emoji: "🧸",
     title: "玩具房间",
     titleEn: "Toy Room",
-    taskPlace: "toy box",
     mission: "把玩具放进玩具箱。",
     line: "Time to play in the toy room!",
     color: "#ffb84d",
+    question: "What's this?",
+    ask: (en) => `Put the ${en} in the toy box!`,
+    done: (en) => `The ${en} ${en === "blocks" ? "are" : "is"} in the toy box!`,
   },
   {
     id: "breakfast-table",
     emoji: "🥣",
     title: "早餐桌",
     titleEn: "Breakfast Table",
-    taskPlace: "table",
-    mission: "帮 Teddy 找到早餐食物。",
-    line: "Let's have breakfast together!",
+    mission: "帮 Teddy 把吃的喝的放到桌上。",
+    line: "Let's eat together!",
     color: "#f4a261",
+    question: "What's this?",
+    ask: (en) => `Put the ${en} on the table!`,
+    done: (en) => `The ${en} is on the table!`,
   },
+  {
+    id: "number-castle",
+    emoji: "🏰",
+    title: "数字城堡",
+    titleEn: "Number Castle",
+    mission: "找到 Teddy 说的数字。",
+    line: "Let's go to the number castle!",
+    color: "#8a7bd8",
+    question: "What number is it?",
+    ask: (en) => `Find number ${en}!`,
+    done: (en) => `You found number ${en}!`,
+  },
+  {
+    id: "magic-mirror",
+    emoji: "🪞",
+    title: "魔法镜子",
+    titleEn: "Magic Mirror",
+    mission: "照照镜子，找到身体的小伙伴。",
+    line: "Let's look in the magic mirror!",
+    color: "#4db6ac",
+    question: "What's this?",
+    ask: (en) => `Find the ${en}!`,
+    done: (en) => `You found the ${en}!`,
+  },
+  {
+    id: "happy-home",
+    emoji: "🏡",
+    title: "温暖小家",
+    titleEn: "Happy Home",
+    mission: "帮 Teddy 找到家人和朋友。",
+    line: "Welcome to our happy home!",
+    color: "#e57399",
+    question: "Who is this?",
+    ask: (en) => `Find ${en === "baby" ? "the" : "my"} ${en}!`,
+    done: (en) => `You found ${en === "baby" ? "the" : "my"} ${en}!`,
+  },
+  {
+    id: "action-park",
+    emoji: "🏃",
+    title: "运动乐园",
+    titleEn: "Action Park",
+    mission: "找到 Teddy 想做的动作。",
+    line: "Let's move together!",
+    color: "#4fa3d1",
+    question: "What can you do?",
+    ask: (en) => `Show me: ${en}!`,
+    done: (en) => `Yes! I can ${en}!`,
+  },
+  {
+    id: "shape-house",
+    emoji: "🔷",
+    title: "形状屋",
+    titleEn: "Shape House",
+    mission: "找到 Teddy 说的形状。",
+    line: "Let's go to the shape house!",
+    color: "#7986cb",
+    question: "What shape is it?",
+    ask: (en) => `Find the ${en}!`,
+    done: (en) => `You found the ${en}!`,
+  },
+];
+
+// 和 dailyPlan 的 30 天一一对应。
+const planWorlds = [
+  "fruit-shop", "animal-park", "rainbow-room", "number-castle", "magic-mirror",
+  "happy-home", "toy-room", "breakfast-table", "action-park", "fruit-shop",
+  "animal-park", "rainbow-room", "number-castle", "magic-mirror", "happy-home",
+  "toy-room", "breakfast-table", "action-park", "fruit-shop", "animal-park",
+  "rainbow-room", "number-castle", "magic-mirror", "happy-home", "toy-room",
+  "breakfast-table", "action-park", "fruit-shop", "animal-park", "shape-house",
 ];
 
 const state = {
@@ -136,6 +218,8 @@ const state = {
   stepIndex: 0,
   gameTargetIndex: 0,
   storyCollected: [],
+  gameOptions: null,
+  maxStepIndex: 0,
   feedback: "",
   feedbackTone: "",
   parentOpen: false,
@@ -193,11 +277,37 @@ function refreshWordBank() {
   wordBank = buildWordBank(baseCategories, state.customWords);
 }
 
-function todayKey() {
-  return new Date().toISOString().slice(0, 10);
+// 用本地日期，不能用 toISOString：那是 UTC，国内早上 8 点前会算成前一天。
+function dateKey(date) {
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function getPlanWords(day = state.progress.day) {
+function todayKey() {
+  return dateKey(new Date());
+}
+
+function yesterdayKey() {
+  const date = new Date();
+  date.setDate(date.getDate() - 1);
+  return dateKey(date);
+}
+
+function completedToday() {
+  return state.progress.lastCompleted === todayKey();
+}
+
+// 今天已经完成时，再玩一次仍是今天的内容，不提前进入明天。
+function activeDay() {
+  return completedToday() ? Math.max(1, state.progress.day - 1) : state.progress.day;
+}
+
+// 中间断过一天，连续天数就归零。
+function currentStreak() {
+  return completedToday() || state.progress.lastCompleted === yesterdayKey() ? state.progress.streak : 0;
+}
+
+function getPlanWords(day = activeDay()) {
   const plan = dailyPlan[(day - 1) % dailyPlan.length];
   const result = plan
     .map((name) => wordBank.find((word) => word.en.toLowerCase() === name.toLowerCase()))
@@ -210,11 +320,12 @@ function getPlanWords(day = state.progress.day) {
   return [...result, ...fallback].slice(0, 3);
 }
 
-function getStoryWorld(day = state.progress.day) {
-  return storyWorlds[(day - 1) % storyWorlds.length];
+function getStoryWorld(day = activeDay()) {
+  const id = planWorlds[(day - 1) % planWorlds.length];
+  return storyWorlds.find((world) => world.id === id) || storyWorlds[0];
 }
 
-function getStickerReward(day = state.progress.day) {
+function getStickerReward(day = activeDay()) {
   return stickerCatalog[(day - 1) % stickerCatalog.length];
 }
 
@@ -327,8 +438,8 @@ function renderTopBar(words) {
       </button>
       <div class="top-stats" aria-label="学习进度">
         <span>⭐ ${state.progress.stars}</span>
-        <span>🔥 ${state.progress.streak} 天</span>
-        <span>Day ${state.progress.day}</span>
+        <span>🔥 ${currentStreak()} 天</span>
+        <span>Day ${activeDay()}</span>
       </div>
       <button class="install-button" data-action="install-app" ${installed ? "disabled" : ""}>${installed ? "已安装" : "安装到桌面"}</button>
       <button class="parent-link" data-action="toggle-parent">${state.parentOpen ? "关闭家长区" : "家长区"}</button>
@@ -525,7 +636,7 @@ function renderWordCard() {
         <div class="flashcard-art" role="img" aria-label="${escapeHtml(word.en)}">${word.emoji}</div>
         <h1>${escapeHtml(word.en)}</h1>
         <p class="word-translation large-translation">${escapeHtml(word.zh || "中文释义待补充")}</p>
-        <p class="word-sentence">This is ${articleFor(word.en)} ${escapeHtml(word.en)}.</p>
+        <p class="word-sentence">${escapeHtml(sentenceFor(word))}</p>
         <span class="listen-button">🔊 点卡片再听一次</span>
       </button>
       <nav class="card-switcher" aria-label="切换单词卡">
@@ -622,7 +733,7 @@ function renderProgressRail() {
       ${steps
         .map(
           (step, index) => `
-            <button class="step-dot ${index === state.stepIndex ? "active" : ""} ${index < state.stepIndex ? "done" : ""}" data-action="jump-step" data-step-index="${index}">
+            <button class="step-dot ${index === state.stepIndex ? "active" : ""} ${index < state.stepIndex ? "done" : ""}" data-action="jump-step" data-step-index="${index}" ${index > state.maxStepIndex ? "disabled" : ""}>
               <span>${step.label}</span>
               <small>${step.short}</small>
             </button>
@@ -670,10 +781,10 @@ function renderWordStep(step, words) {
         <p class="eyebrow">New Word ${index + 1} / 3</p>
         <h2>${escapeHtml(word.en)}</h2>
         <p class="word-translation lesson-translation">${escapeHtml(word.zh || "中文释义待补充")}</p>
-        <p>${escapeHtml(word.categoryLabelZh)} · Teddy 说：This is ${articleFor(word.en)} ${escapeHtml(word.en)}.</p>
+        <p>${escapeHtml(word.categoryLabelZh)} · Teddy 说：${escapeHtml(sentenceFor(word))}</p>
       </div>
       <div class="choice-row two">
-        <button class="kid-choice" data-action="speak-line" data-line="${escapeAttr(`This is ${articleFor(word.en)} ${word.en}. ${word.en}.`)}">🔊 听一听</button>
+        <button class="kid-choice" data-action="speak-line" data-line="${escapeAttr(`${sentenceFor(word)} ${word.en}.`)}">🔊 听一听</button>
         <button class="kid-choice primary" data-action="next-step">我认识啦</button>
       </div>
     </div>
@@ -683,7 +794,7 @@ function renderWordStep(step, words) {
 function renderGameStep(words) {
   const world = getStoryWorld();
   const target = words[state.gameTargetIndex] || words[0];
-  const options = buildGameOptions(target, words);
+  const options = getGameOptions(target);
   const collectedWords = words.filter((word) => state.storyCollected.includes(word.id));
   return `
     <div class="game-wrap story-wrap" style="--world-color:${world.color}">
@@ -691,7 +802,7 @@ function renderGameStep(words) {
         <div class="teddy-small">${world.emoji}</div>
         <div>
           <p class="eyebrow">${escapeHtml(world.titleEn)} Quest</p>
-          <h2>Put the ${escapeHtml(target.en)} in the ${escapeHtml(world.taskPlace)}!</h2>
+          <h2>${escapeHtml(world.ask(target.en))}</h2>
           <p>${escapeHtml(world.mission)} 点对图片，它就会跑进场景里。</p>
         </div>
       </div>
@@ -747,6 +858,18 @@ function renderSpeakStep(words) {
 }
 
 function renderRewardStep() {
+  if (completedToday()) {
+    return `
+      <div class="lesson-center reward-scene">
+        <div class="teddy-big clap">🧸</div>
+        <p class="eyebrow">Star Reward</p>
+        <h2>You did it!</h2>
+        <p class="large-copy">今天的奖励已经领过啦，明天再来拿新贴纸。</p>
+        <button class="start-btn" data-action="next-step">看今天的报告</button>
+      </div>
+    `;
+  }
+
   const sticker = getStickerReward();
   const nextFriend = nextFriendToUnlock();
   return `
@@ -770,7 +893,7 @@ function renderReportStep(words) {
   const session = state.sessionReport;
   const reportWords = session?.words || words;
   const report = session?.report || buildReport(reportWords);
-  const reportDay = session?.day || state.progress.day;
+  const reportDay = session?.day || activeDay();
   const world = session?.world || getStoryWorld(reportDay);
   const sticker = session?.sticker || getStickerReward(reportDay);
   return `
@@ -803,7 +926,7 @@ function renderReportStep(words) {
       <section class="parent-tip-card report-parent">
         <h2>爸爸/妈妈陪练</h2>
         <p>${escapeHtml(report.parentTask)}</p>
-        <button class="soft-btn" data-action="speak-line" data-line="What's this? ${escapeAttr(reportWords[0]?.en || "apple")}">🔊 播放亲子句子</button>
+        <button class="soft-btn" data-action="speak-line" data-line="${escapeAttr(`${world.question} ${reportWords[0]?.en || "apple"}.`)}">🔊 播放亲子句子</button>
         <button class="start-btn" data-action="go-home">Bye bye</button>
       </section>
     </div>
@@ -824,7 +947,7 @@ function renderParentDrawer(words) {
       <div class="parent-grid">
         <section class="parent-box">
           <h3>今天陪学建议</h3>
-          <p>指着 ${escapeHtml(words[0]?.en || "apple")} 的图片问：<strong>What's this?</strong></p>
+          <p>指着 ${escapeHtml(words[0]?.en || "apple")} 的图片问：<strong>${escapeHtml(getStoryWorld().question)}</strong></p>
           <p>孩子答不出也没关系，家长跟 Teddy 一起说一遍就可以。</p>
         </section>
         <section class="parent-box">
@@ -856,9 +979,22 @@ function renderParentDrawer(words) {
   `;
 }
 
-function buildGameOptions(target, words) {
-  const pool = wordBank.filter((word) => word.id !== target.id && word.categoryKey !== "all");
-  return shuffle([target, ...shuffle(pool).slice(0, 3)]).slice(0, 4);
+// 同一题的选项保持不变，答错后不会换位置；图标相同的词不会同时出现。
+function getGameOptions(target) {
+  if (state.gameOptions?.targetId !== target.id) {
+    state.gameOptions = { targetId: target.id, words: buildGameOptions(target) };
+  }
+  return state.gameOptions.words;
+}
+
+function buildGameOptions(target) {
+  const options = [target];
+  for (const word of shuffle(wordBank)) {
+    if (options.length === 4) break;
+    if (options.some((item) => item.emoji === word.emoji || item.en.toLowerCase() === word.en.toLowerCase())) continue;
+    options.push(word);
+  }
+  return shuffle(options);
 }
 
 function buildReport(words) {
@@ -868,11 +1004,16 @@ function buildReport(words) {
   return {
     performance: `${easyWord.en} 反应很好，愿意帮 Teddy 完成${world.title}任务，参与感比单纯点读更强。`,
     tomorrow: `明天可以先复习 ${hardWord.en}，再去新的小场景继续闯关。`,
-    parentTask: `今天只需要 3 到 5 分钟。指着 ${easyWord.en} 问孩子：What's this? 孩子回答 ${easyWord.en} 后，可以说 Put it in the ${world.taskPlace}.`,
+    parentTask: `今天只需要 3 到 5 分钟。指着 ${easyWord.en} 问孩子：${world.question} 孩子回答 ${easyWord.en} 后，可以说 ${world.ask(easyWord.en)}`,
   };
 }
 
 function finishDay() {
+  if (completedToday()) {
+    nextStep();
+    return;
+  }
+
   const completedDay = state.progress.day;
   const world = getStoryWorld(completedDay);
   const words = getPlanWords();
@@ -880,7 +1021,7 @@ function finishDay() {
   const report = buildReport(words);
 
   state.progress.stars += 8;
-  state.progress.streak += state.progress.lastCompleted === todayKey() ? 0 : 1;
+  state.progress.streak = currentStreak() + 1;
   state.progress.lastCompleted = todayKey();
   state.progress.stickers = [sticker.id, ...state.progress.stickers.filter((item) => normalizeSticker(item)?.id !== sticker.id)].slice(0, 20);
   state.progress.reports = [
@@ -898,14 +1039,50 @@ function finishDay() {
   state.sessionReport = { day: completedDay, world, sticker, words, report };
   saveProgress();
   state.stepIndex = steps.findIndex((step) => step.key === "report");
+  state.maxStepIndex = state.stepIndex;
   state.feedback = "";
   state.feedbackTone = "";
   speakTeddy("You did it! Good job! Bye bye!");
   render();
 }
 
+// 答对或跟读后会停一下再前进，这段时间内忽略其他点击，避免连点跳关。
+let advanceTimer = 0;
+
+function advanceAfter(delay, callback) {
+  advanceTimer = window.setTimeout(() => {
+    advanceTimer = 0;
+    callback();
+  }, delay);
+}
+
+function cancelAdvance() {
+  window.clearTimeout(advanceTimer);
+  advanceTimer = 0;
+}
+
+function resetGame() {
+  state.gameTargetIndex = 0;
+  state.storyCollected = [];
+  state.gameOptions = null;
+}
+
+function jumpToStep(index) {
+  if (index > state.maxStepIndex) return;
+  cancelAdvance();
+  if (steps[index]?.key === "game") resetGame();
+  state.screen = "lesson";
+  state.stepIndex = index;
+  state.feedback = "";
+  state.feedbackTone = "";
+  render();
+}
+
 function nextStep() {
+  if (advanceTimer) return;
   state.stepIndex = Math.min(state.stepIndex + 1, steps.length - 1);
+  state.maxStepIndex = Math.max(state.maxStepIndex, state.stepIndex);
+  if (steps[state.stepIndex].key === "game") resetGame();
   state.feedback = "";
   state.feedbackTone = "";
   render();
@@ -913,9 +1090,10 @@ function nextStep() {
 
 function startLesson() {
   state.screen = "lesson";
+  cancelAdvance();
   state.stepIndex = 0;
-  state.gameTargetIndex = 0;
-  state.storyCollected = [];
+  state.maxStepIndex = 0;
+  resetGame();
   state.feedback = "";
   state.feedbackTone = "";
   state.sessionReport = null;
@@ -924,6 +1102,7 @@ function startLesson() {
 }
 
 function goHome() {
+  cancelAdvance();
   state.screen = "home";
   state.feedback = "";
   state.feedbackTone = "";
@@ -960,20 +1139,25 @@ function moveWordCard(direction) {
 }
 
 function handleGamePick(id) {
+  if (advanceTimer) return;
   const words = getPlanWords();
   const world = getStoryWorld();
   const target = words[state.gameTargetIndex] || words[0];
   if (id === target.id) {
     const praise = praiseLines[Math.floor(Math.random() * praiseLines.length)];
     state.storyCollected = [...new Set([...state.storyCollected, target.id])];
-    state.feedback = `${praise} The ${target.en} is in the ${world.taskPlace}!`;
+    state.feedback = `${praise} ${world.done(target.en)}`;
     state.feedbackTone = "good";
-    speakTeddy(`${praise} The ${target.en} is in the ${world.taskPlace}!`);
+    speakTeddy(`${praise} ${world.done(target.en)}`);
     if (state.gameTargetIndex < words.length - 1) {
-      state.gameTargetIndex += 1;
-      window.setTimeout(() => render(), 650);
+      advanceAfter(900, () => {
+        state.gameTargetIndex += 1;
+        state.feedback = "";
+        state.feedbackTone = "";
+        render();
+      });
     } else {
-      window.setTimeout(() => nextStep(), 900);
+      advanceAfter(900, nextStep);
     }
     render();
     return;
@@ -985,11 +1169,12 @@ function handleGamePick(id) {
 }
 
 function pretendRecord() {
+  if (advanceTimer) return;
   state.feedback = "Great! Teddy heard you. You did it!";
   state.feedbackTone = "good";
   speakTeddy("Great! You did it!");
   render();
-  window.setTimeout(() => nextStep(), 900);
+  advanceAfter(900, nextStep);
 }
 
 function addCustomWord() {
@@ -1093,13 +1278,7 @@ function bindEvents() {
     }
     if (action === "next-step") element.addEventListener("click", nextStep);
     if (action === "jump-step") {
-      element.addEventListener("click", () => {
-        state.screen = "lesson";
-        state.stepIndex = Number(element.dataset.stepIndex) || 0;
-        state.feedback = "";
-        state.feedbackTone = "";
-        render();
-      });
+      element.addEventListener("click", () => jumpToStep(Number(element.dataset.stepIndex) || 0));
     }
     if (action === "speak-hello") {
       element.addEventListener("click", () => speakTeddy("Hello! I'm Teddy! Are you ready?"));
@@ -1139,10 +1318,6 @@ function shuffle(list) {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
-}
-
-function articleFor(word) {
-  return /^[aeiou]/i.test(word) ? "an" : "a";
 }
 
 function escapeHtml(value) {

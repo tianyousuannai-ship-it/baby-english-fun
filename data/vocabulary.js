@@ -1,4 +1,4 @@
-import { iconForWord } from "./word-icons.js?v=20260914-1";
+import { iconForWord } from "./word-icons.js?v=20261221-1";
 import { extraCategories } from "./extra-vocabulary.js";
 import { wordTranslations } from "./word-translations.js";
 

@@ -1,4 +1,5 @@
 import { extraWordIcons } from "./extra-word-icons.js";
+import { fixedIconFor } from "./icon-fixes.js?v=20261221-1";
 
 // Generated from an MIT-licensed emoji keyword library, with child-friendly overrides.
 export const wordIcons = {
@@ -522,6 +523,8 @@ const categoryWordIcons = {
 };
 
 export function iconForWord(word, fallback = "🖼️", categoryKey = "") {
+  const fixedIcon = fixedIconFor(word, categoryKey);
+  if (fixedIcon) return fixedIcon;
   const categoryIcon = categoryWordIcons[`${categoryKey}:${word}`];
   const normalizedWord = String(word).toLowerCase();
   return categoryIcon || wordIcons[word] || wordIcons[normalizedWord] || extraWordIcons[normalizedWord] || fallback;

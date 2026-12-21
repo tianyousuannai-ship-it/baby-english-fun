@@ -1,12 +1,14 @@
-const CACHE_NAME = "baby-english-shell-v20260914";
+const CACHE_NAME = "baby-english-shell-v20261221";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=20260914-1",
-  "./app.js?v=20260914-1",
-  "./data/vocabulary.js?v=20260914-1",
+  "./styles.css?v=20261221-1",
+  "./app.js?v=20261221-1",
+  "./data/vocabulary.js?v=20261221-1",
   "./data/phrases.js?v=20260801-2",
-  "./data/word-icons.js?v=20260914-1",
+  "./data/word-icons.js?v=20261221-1",
+  "./data/icon-fixes.js?v=20261221-1",
+  "./data/sentences.js?v=20261221-1",
   "./data/extra-vocabulary.js",
   "./data/extra-word-icons.js",
   "./data/word-translations.js",

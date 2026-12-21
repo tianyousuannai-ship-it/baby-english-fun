@@ -1238,6 +1238,11 @@ h3 {
   color: rgba(255, 255, 255, 0.9);
 }
 
+.step-dot:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .step-dot.done {
   background: rgba(87, 191, 125, 0.16);
 }
