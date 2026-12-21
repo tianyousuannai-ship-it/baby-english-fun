@@ -803,3 +803,29 @@
     animation: none !important;
   }
 }
+
+.voice-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.voice-grid label {
+  min-width: 0;
+  font-weight: 800;
+}
+
+.voice-grid select {
+  margin-top: 6px;
+}
+
+@media (max-width: 640px) {
+  .voice-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .voice-grid label:first-child {
+    grid-column: 1 / -1;
+  }
+}

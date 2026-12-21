@@ -4,11 +4,26 @@ const synth = window.speechSynthesis;
 let token = 0;
 let current = null; // 保留引用，避免 Chrome 提前回收导致 onend 不触发
 
-// 同样是英语，各设备自带的声音差别很大，优先挑自然的。
-const preferred = [/natural/i, /jenny|aria|ana\b/i, /samantha|ava|allison/i, /google us english/i, /zira/i];
+// 同样是英语，各设备自带的声音差别很大，没有指定时优先挑自然的。
+const preferred = [/(jenny|aria|ava|emma).*natural/i, /natural/i, /samantha|ava|allison/i, /google us english/i, /zira/i];
+const style = { voice: "", rate: 0.82, pitch: 1.1 };
 
-function pickVoice() {
-  const english = (synth?.getVoices() || []).filter((voice) => /^en[-_]/i.test(voice.lang));
+export function setVoiceStyle(next) {
+  Object.assign(style, next);
+}
+
+export function listVoices() {
+  return (synth?.getVoices() || []).filter((voice) => /^en([-_]|$)/i.test(voice.lang));
+}
+
+export function onVoicesChanged(callback) {
+  synth?.addEventListener?.("voiceschanged", callback);
+}
+
+export function pickVoice(localOnly = false) {
+  const english = listVoices().filter((voice) => !localOnly || voice.localService);
+  const chosen = english.find((voice) => voice.voiceURI === style.voice);
+  if (chosen) return chosen;
   const american = english.filter((voice) => /^en[-_]us/i.test(voice.lang));
   const pool = american.length ? american : english;
   for (const pattern of preferred) {
@@ -36,17 +51,27 @@ export function speak(text, onDone) {
     window.clearTimeout(timer);
     if (mine === token) onDone?.();
   };
-  const voice = pickVoice();
-  const timer = window.setTimeout(finish, voice ? 2500 + text.length * 130 : 700 + text.length * 40);
+  const first = pickVoice();
+  const timer = window.setTimeout(finish, first ? 2500 + (text.length * 110) / style.rate : 700 + text.length * 40);
   if (!synth) return;
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = voice?.lang || "en-US";
-  if (voice) utterance.voice = voice;
-  utterance.rate = 0.82;
-  utterance.pitch = 1.1;
-  utterance.onend = finish;
-  current = utterance;
-  synth.speak(utterance);
+
+  const say = (voice) => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = voice?.lang || "en-US";
+    if (voice) utterance.voice = voice;
+    utterance.rate = style.rate;
+    utterance.pitch = style.pitch;
+    utterance.onend = finish;
+    utterance.onerror = (event) => {
+      if (mine !== token || ["interrupted", "canceled"].includes(event.error)) return;
+      // 联网音色连不上时，换成本机音色再念一次
+      const backup = voice && !voice.localService ? pickVoice(true) : null;
+      if (backup) say(backup);
+    };
+    current = utterance;
+    synth.speak(utterance);
+  };
+  say(first);
 }
 
 let context = null;

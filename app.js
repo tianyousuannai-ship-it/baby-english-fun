@@ -5,7 +5,9 @@ import { dailyPlan, storyWorlds, lookAlikes } from "./data/plan.js?v=20261221-2"
 import { songs } from "./data/songs.js?v=20261221-2";
 import { stories } from "./data/stories.js?v=20261221-2";
 import { learnedFromPlan, pickReview, updateLearned } from "./review.js?v=20261221-2";
-import { setSoundEnabled, sounds, speak, stopSpeaking } from "./audio.js?v=20261221-2";
+import {
+  listVoices, onVoicesChanged, pickVoice, setSoundEnabled, setVoiceStyle, sounds, speak, stopSpeaking,
+} from "./audio.js?v=20261221-3";
 
 let deferredInstallPrompt = null;
 
@@ -22,6 +24,9 @@ const defaultCategories = [
   "animals", "fruits", "vegetables", "snacks", "drinks", "body",
   "family", "clothes", "colors", "numbers", "toys", "vehicles",
 ];
+
+const rateOptions = [[0.65, "很慢"], [0.82, "慢一点"], [1, "正常"]];
+const pitchOptions = [[0.9, "低一点"], [1, "原声"], [1.1, "明亮"], [1.35, "可爱"]];
 
 const steps = [
   { key: "hello", label: "Hello", short: "问候" },
@@ -138,6 +143,9 @@ function loadSettings() {
     categories: categories.length ? categories : [...defaultCategories],
     level: ["auto", "easy", "hard"].includes(saved.level) ? saved.level : "auto",
     sound: saved.sound !== false,
+    voice: typeof saved.voice === "string" ? saved.voice : "",
+    rate: rateOptions.some(([value]) => value === saved.rate) ? saved.rate : 0.82,
+    pitch: pitchOptions.some(([value]) => value === saved.pitch) ? saved.pitch : 1.1,
   };
 }
 
@@ -975,6 +983,49 @@ function renderReportStep(words) {
   `;
 }
 
+function voiceLabel(voice) {
+  const name = voice.name.replace(/^Microsoft\s+/i, "").replace(/\s+-\s+.*$/, "").replace(/\s+Online\s*\(Natural\)/i, "（自然）");
+  const region = { US: "美音", GB: "英音", AU: "澳音", CA: "加拿大", IN: "印度" }[voice.lang.slice(3, 5).toUpperCase()] || voice.lang;
+  return `${name} · ${region}${voice.localService ? "" : " · 需联网"}`;
+}
+
+function renderVoiceSettings() {
+  const voices = listVoices();
+  const auto = pickVoice();
+  const options = (list, current) =>
+    list.map(([value, label]) => `<option value="${value}" ${value === current ? "selected" : ""}>${label}</option>`).join("");
+  return `
+    <section class="parent-box wide">
+      <h3>Teddy 的声音</h3>
+      ${voices.length
+        ? `<p>声音由这台设备和浏览器提供。用 Edge 浏览器打开，通常会多出更自然的“自然”音色。</p>`
+        : "<p>这台设备暂时没有找到英语音色，请换 Edge 或 Chrome 浏览器打开。</p>"}
+      <div class="voice-grid">
+        <label>音色
+          <select class="form-field" data-action="set-voice">
+            <option value="">自动选择${auto && !state.settings.voice ? `（${escapeHtml(voiceLabel(auto))}）` : ""}</option>
+            ${voices.map((voice) => `<option value="${escapeAttr(voice.voiceURI)}" ${voice.voiceURI === state.settings.voice ? "selected" : ""}>${escapeHtml(voiceLabel(voice))}</option>`).join("")}
+          </select>
+        </label>
+        <label>语速<select class="form-field" data-action="set-rate">${options(rateOptions, state.settings.rate)}</select></label>
+        <label>音调<select class="form-field" data-action="set-pitch">${options(pitchOptions, state.settings.pitch)}</select></label>
+      </div>
+      <div class="form-actions"><button class="soft-btn" data-action="try-voice">🔊 试听</button></div>
+    </section>
+  `;
+}
+
+function tryVoice() {
+  speakTeddy("Hello! I'm Teddy! Put the apple in the basket!");
+}
+
+function changeVoice(key, value) {
+  state.settings[key] = value;
+  saveSettings();
+  setVoiceStyle({ [key]: value });
+  tryVoice();
+}
+
 function renderParentDrawer(words) {
   const latestReports = state.progress.reports.slice(0, 3);
   return `
@@ -1000,6 +1051,7 @@ function renderParentDrawer(words) {
               : "<p>完成一次今日学习后，这里会出现成长报告。</p>"
           }
         </section>
+        ${renderVoiceSettings()}
         <section class="parent-box">
           <h3>闯关难度</h3>
           <select class="form-field full" data-action="set-level" aria-label="闯关难度">
@@ -1454,6 +1506,10 @@ function bindEvents() {
         saveSettings();
       });
     }
+    if (action === "set-voice") element.addEventListener("change", (event) => changeVoice("voice", event.target.value));
+    if (action === "set-rate") element.addEventListener("change", (event) => changeVoice("rate", Number(event.target.value)));
+    if (action === "set-pitch") element.addEventListener("change", (event) => changeVoice("pitch", Number(event.target.value)));
+    if (action === "try-voice") element.addEventListener("click", tryVoice);
     if (action === "set-sound") {
       element.addEventListener("change", (event) => {
         state.settings.sound = event.target.checked;
@@ -1567,6 +1623,9 @@ function escapeAttr(value) {
 
 function init() {
   setSoundEnabled(state.settings.sound);
+  setVoiceStyle({ voice: state.settings.voice, rate: state.settings.rate, pitch: state.settings.pitch });
+  // 浏览器会晚一点才给出音色列表
+  onVoicesChanged(() => state.parentOpen && render());
   refreshWordBank();
   render();
   if ("serviceWorker" in navigator) {
