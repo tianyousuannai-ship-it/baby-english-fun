@@ -1,0 +1,805 @@
+/* 首页、闯关、儿歌、故事和家长区的新布局，在 styles.css 之后加载。 */
+
+/* ---------- 首页 ---------- */
+.today-card {
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: var(--radius-xl);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(14px, 3vw, 32px);
+  align-items: center;
+  background: linear-gradient(135deg, #ffffff, color-mix(in srgb, var(--world-color) 28%, #ffffff));
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow);
+}
+
+.today-teddy {
+  width: clamp(84px, 14vw, 150px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: clamp(52px, 9vw, 96px);
+  background: linear-gradient(145deg, #fff5d9, #ffc966);
+}
+
+.today-copy h1 {
+  margin: 4px 0 10px;
+  font-size: clamp(28px, 4.6vw, 54px);
+  line-height: 1.15;
+}
+
+.today-copy .eyebrow {
+  margin: 0;
+}
+
+.today-pictures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.today-pictures span {
+  width: clamp(46px, 7vw, 68px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  font-size: clamp(28px, 4.4vw, 42px);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.today-pictures small {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.today-start {
+  min-height: clamp(72px, 10vw, 120px);
+  padding: 0 clamp(24px, 4vw, 48px);
+  border-radius: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #ffffff;
+  font-size: clamp(24px, 3.4vw, 38px);
+  font-weight: 950;
+  background: linear-gradient(135deg, #f0593f, #e8791c);
+  box-shadow: 0 16px 34px rgba(214, 90, 40, 0.34);
+}
+
+.play-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.play-card {
+  min-height: 104px;
+  padding: 12px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--play-color) 16%, #ffffff);
+  border: 2px solid color-mix(in srgb, var(--play-color) 26%, #ffffff);
+  box-shadow: var(--soft-shadow);
+}
+
+.play-card span {
+  font-size: 44px;
+  line-height: 1.1;
+}
+
+.play-card strong {
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-weight: 950;
+}
+
+/* ---------- 闯关：整页一屏放下 ---------- */
+.lesson-stage {
+  height: calc(100vh - 28px);
+  height: calc(100dvh - 28px);
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.in-lesson {
+  margin-bottom: -26px;
+}
+
+.lesson-bar {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.lesson-exit {
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--soft-shadow);
+}
+
+.lesson-stars {
+  padding: 12px 14px;
+  border-radius: 999px;
+  font-weight: 900;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.lesson-dots {
+  display: flex;
+  justify-content: center;
+}
+
+.lesson-dot {
+  flex: 0 1 48px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 3px;
+  background: none;
+}
+
+.lesson-dot::before {
+  content: "";
+  display: block;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(91, 57, 27, 0.16);
+}
+
+.lesson-dot.done::before {
+  background: var(--leaf);
+}
+
+.lesson-dot.active::before {
+  height: 18px;
+  background: var(--coral);
+}
+
+.lesson-stage .lesson-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: clamp(12px, 2.4vh, 32px) clamp(12px, 3vw, 36px);
+  overflow-y: auto;
+  align-items: safe center;
+}
+
+.lesson-card .lesson-center,
+.lesson-card .word-learn {
+  gap: clamp(8px, 2vh, 20px);
+}
+
+.lesson-card .word-picture {
+  width: min(330px, 64vw, 34vh);
+  height: min(330px, 64vw, 34vh);
+}
+
+.lesson-card .word-picture.medium {
+  width: min(250px, 56vw, 28vh);
+  height: min(250px, 56vw, 28vh);
+}
+
+.lesson-card .word-picture span {
+  font-size: min(190px, 38vw, 21vh);
+  line-height: 1.1;
+}
+
+.lesson-card .teddy-big {
+  width: min(210px, 40vw, 24vh);
+  height: min(210px, 40vw, 24vh);
+  font-size: min(130px, 26vw, 15vh);
+}
+
+.lesson-card .word-copy h2 {
+  margin-bottom: 4px;
+  font-size: clamp(38px, 9vh, 84px);
+}
+
+.lesson-card p {
+  margin: 0;
+}
+
+.lesson-card .choice-row.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lesson-card .kid-choice {
+  padding: 0 12px;
+}
+
+.quest {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.8vh, 18px);
+}
+
+.quest-ask {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(10px, 2vw, 20px);
+}
+
+.quest-speaker {
+  width: clamp(68px, 11vh, 104px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: clamp(34px, 5.6vh, 54px);
+  background: linear-gradient(145deg, #ffffff, color-mix(in srgb, var(--world-color) 45%, #ffffff));
+  border: 4px solid #ffffff;
+  box-shadow: 0 12px 26px rgba(116, 69, 22, 0.2);
+}
+
+.quest-ask h2 {
+  margin: 0 0 4px;
+  font-size: clamp(20px, 3.4vw, 36px);
+  line-height: 1.15;
+}
+
+.quest-ask p {
+  color: var(--muted);
+  font-size: clamp(13px, 1.8vw, 17px);
+  font-weight: 750;
+}
+
+.quest-teddy {
+  font-size: clamp(44px, 8vh, 80px);
+  line-height: 1.1;
+}
+
+.quest-teddy.cheer {
+  animation: teddy-cheer 0.5s ease-in-out 2;
+}
+
+.quest-scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1.2vw, 12px);
+  padding: 8px 12px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--world-color) 18%, #ffffff);
+}
+
+.quest-place {
+  font-size: clamp(34px, 6vh, 56px);
+  line-height: 1.15;
+}
+
+.quest-slot {
+  flex: 0 1 60px;
+  min-width: 0;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 30%;
+  font-size: clamp(20px, 5.6vw, 36px);
+  line-height: 1;
+  border: 3px dashed color-mix(in srgb, var(--world-color) 55%, #ffffff);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.quest-slot.current {
+  border-color: var(--coral);
+}
+
+.quest-slot.filled {
+  border-style: solid;
+  background: #ffffff;
+}
+
+.quest-options {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  gap: clamp(10px, 1.8vh, 18px);
+}
+
+.quest-options.n3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.quest-options.n4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.quest-option {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 32px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--word-color) 14%, #ffffff);
+  border: 4px solid #ffffff;
+  box-shadow: var(--soft-shadow);
+}
+
+.quest-option span,
+.flying-word {
+  display: grid;
+  place-items: center;
+  font-size: min(130px, 21vw, 17vh);
+  line-height: 1.1;
+}
+
+.quest-options.n4 .quest-option span {
+  font-size: min(120px, 24vw, 14vh);
+}
+
+.quest-options.fresh .quest-option {
+  animation: option-pop 0.35s ease-out;
+}
+
+.quest-option.tried {
+  opacity: 0.3;
+}
+
+.quest-option.hint {
+  border-color: var(--leaf);
+  animation: option-hint 0.9s ease-in-out infinite;
+}
+
+.quest-feedback {
+  min-height: 30px;
+  text-align: center;
+  color: var(--muted);
+  font-size: clamp(15px, 2.4vw, 22px);
+  font-weight: 900;
+}
+
+.quest-feedback.good {
+  color: #237a48;
+}
+
+.quest-feedback.warm {
+  color: #a35a0c;
+}
+
+.flying-word {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* 横屏或电脑：4 个选项排一行，图片更大 */
+@media (min-width: 700px) and (orientation: landscape) {
+  .quest-options.n4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+
+  .quest-options.n4 .quest-option span,
+  .quest-option span {
+    font-size: min(150px, 13vw, 24vh);
+  }
+}
+
+/* 竖屏手机：3 个选项竖着排，图片更大更好点 */
+@media (max-width: 640px) and (orientation: portrait) {
+  .quest-options.n3 {
+    grid-template-columns: none;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+
+  .quest-options.n3 .quest-option span {
+    font-size: min(24vw, 10.5vh);
+  }
+}
+
+/* 横屏手机：高度很小，压缩上半部分 */
+@media (max-height: 480px) and (orientation: landscape) {
+  .lesson-stage {
+    min-height: 0;
+    gap: 6px;
+  }
+
+  .lesson-exit {
+    height: 42px;
+  }
+
+  .lesson-dot {
+    height: 40px;
+  }
+
+  .lesson-stage .lesson-card {
+    padding: 8px 14px;
+  }
+
+  .lesson-card .teddy-big,
+  .lesson-card .eyebrow {
+    display: none;
+  }
+
+  .lesson-card h2,
+  .lesson-card .word-copy h2 {
+    font-size: 36px;
+  }
+
+  .lesson-card .kid-choice {
+    min-height: 52px;
+  }
+
+  .lesson-card .word-learn {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+
+  .lesson-card .word-learn .choice-row {
+    grid-column: 1 / -1;
+  }
+
+  .quest {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 6px 14px;
+  }
+
+  .quest-options,
+  .quest-feedback {
+    grid-column: 1 / -1;
+  }
+
+  .quest-speaker {
+    width: 58px;
+    font-size: 28px;
+  }
+
+  .quest-ask h2 {
+    font-size: 19px;
+  }
+
+  .quest-ask p {
+    display: none;
+  }
+
+  .quest-feedback {
+    min-height: 22px;
+    font-size: 15px;
+  }
+
+  .quest-place {
+    font-size: 30px;
+  }
+}
+
+@keyframes option-pop {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes option-hint {
+  50% { transform: scale(1.05); }
+}
+
+@keyframes teddy-cheer {
+  25% { transform: translateY(-10px) rotate(-10deg); }
+  75% { transform: translateY(-10px) rotate(10deg); }
+}
+
+/* ---------- 儿歌和故事 ---------- */
+.song-stage,
+.story-stage {
+  display: grid;
+  gap: 14px;
+}
+
+.reader-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(18px, 2.6vw, 26px);
+}
+
+.reader-bar strong {
+  flex: 1;
+}
+
+.reader-bar > span {
+  color: var(--muted);
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.song-lines {
+  padding: clamp(12px, 2.4vw, 24px);
+  border-radius: var(--radius-xl);
+  display: grid;
+  gap: 10px;
+  background: color-mix(in srgb, var(--play-color) 14%, #ffffff);
+  box-shadow: var(--shadow);
+}
+
+.song-line {
+  padding: 12px 16px;
+  border-radius: 24px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  color: var(--ink);
+  text-align: left;
+  background: rgba(255, 255, 255, 0.72);
+  border: 3px solid transparent;
+  transition: transform 0.2s ease;
+}
+
+.song-line > span:first-child {
+  font-size: 40px;
+  line-height: 1.15;
+}
+
+.song-line strong,
+.song-line small {
+  display: block;
+}
+
+.song-line strong {
+  font-size: clamp(19px, 2.8vw, 28px);
+  line-height: 1.25;
+}
+
+.song-line small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.song-line.active {
+  transform: scale(1.02);
+  background: #ffffff;
+  border-color: var(--play-color);
+}
+
+.song-play {
+  position: sticky;
+  bottom: 14px;
+  justify-self: center;
+}
+
+.story-stage {
+  height: calc(100vh - 28px);
+  height: calc(100dvh - 28px);
+  min-height: 440px;
+  margin-bottom: -26px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.story-page {
+  min-height: 0;
+  padding: clamp(14px, 3vh, 32px);
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vh, 18px);
+  color: var(--ink);
+  text-align: center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--play-color) 32%, #ffffff), #ffffff);
+  border: 4px solid #ffffff;
+  box-shadow: var(--shadow);
+}
+
+.story-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2vw;
+  line-height: 1.15;
+  font-size: min(190px, 25vw, 28vh);
+}
+
+.story-art.n1 {
+  font-size: min(230px, 46vw, 34vh);
+}
+
+.story-art.n3 {
+  font-size: min(150px, 18vw, 24vh);
+}
+
+.story-page strong {
+  font-size: clamp(28px, 5vw, 54px);
+  line-height: 1.15;
+}
+
+.story-page small {
+  color: var(--muted);
+  font-size: clamp(16px, 2.4vw, 22px);
+  font-weight: 750;
+}
+
+.story-nav {
+  grid-template-columns: 1fr 1.4fr;
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .story-stage {
+    min-height: 0;
+    gap: 6px;
+  }
+
+  .story-page {
+    padding: 8px;
+    gap: 4px;
+  }
+
+  .story-page .phrase-listen {
+    display: none;
+  }
+
+  .story-page strong {
+    font-size: 26px;
+  }
+
+  .story-nav button {
+    min-height: 48px;
+  }
+}
+
+/* ---------- 家长区：盖在页面上 ---------- */
+.drawer-open {
+  overflow: hidden;
+}
+
+.parent-drawer {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  overflow-y: auto;
+  border-radius: 0;
+  background: #fffaf0;
+}
+
+.drawer-head,
+.parent-grid {
+  max-width: 1100px;
+  margin-inline: auto;
+}
+
+.parent-drawer select.form-field {
+  width: 100%;
+}
+
+.check-row,
+.category-checks label {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+}
+
+.check-row {
+  margin-top: 10px;
+}
+
+.check-row input,
+.category-checks input {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  accent-color: var(--coral);
+}
+
+.category-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 2px 12px;
+}
+
+/* ---------- 平板和手机 ---------- */
+@media (max-width: 860px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .play-card {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lesson-stage,
+  .story-stage {
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .topbar .brand-button {
+    padding: 4px 6px;
+    background: none;
+    box-shadow: none;
+  }
+
+  .topbar .brand-button strong {
+    font-size: 17px;
+  }
+
+  .topbar .top-stats {
+    padding: 0;
+    justify-content: flex-start;
+    background: none;
+    box-shadow: none;
+  }
+
+  .today-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .today-start {
+    grid-column: 1 / -1;
+  }
+
+  .play-card {
+    min-height: 92px;
+    padding: 8px 2px;
+    border-radius: 22px;
+  }
+
+  .play-card span {
+    font-size: 36px;
+  }
+
+  .play-card strong {
+    font-size: 14px;
+  }
+
+  .category-section {
+    padding: 14px;
+  }
+
+  .category-grid {
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .category-card {
+    min-height: 118px;
+    padding: 10px 4px;
+  }
+
+  .category-copy small {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-option,
+  .quest-teddy {
+    animation: none !important;
+  }
+}

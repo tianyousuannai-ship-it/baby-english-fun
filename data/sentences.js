@@ -118,3 +118,5 @@ export function sentenceFor(word) {
   const pattern = patterns[word.categoryKey];
   return pattern ? pattern(word.en) : nounSentence(word.en);
 }
+
+export const isPlural = (en) => plural.has(en.toLowerCase());
