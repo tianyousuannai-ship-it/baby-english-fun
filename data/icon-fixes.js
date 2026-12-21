@@ -1,6 +1,8 @@
 // 人工校对过的图标，优先级高于 word-icons.js / extra-word-icons.js。
 // 没有合适 emoji 的词用下面的小 SVG，字母和 11-20 直接显示字符。
 
+import { drawnIcons } from "./drawn-icons.js?v=20261221-4";
+
 const svg = (body) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true">${body}</svg>`;
 
@@ -37,8 +39,8 @@ const drawn = {
 const wordFixes = {
   water: "💧", moon: "🌙", cake: "🍰", coffee: "☕", cocoa: "🍫", tea: "🍵", juice: "🧃", smoothie: "🍹",
   ball: "⚽", toy: "🪀", pond: drawn.lake, calf: "🐮", barnyard: "🏡", robin: "🐤", clam: "🦪",
-  flower: "🌸", shirt: "👕", bag: "👜", board: "⬛", jump: "🦘", drink: "🥤", meteor: "🌠", orbit: "🛰️",
-  shoulder: "🤷", knee: "🧎", aunt: "👱‍♀️", uncle: "🧔", cousin: "👫", spinach: "🍃", buffalo: "🐃",
+  flower: "🌸", shirt: "👕", bag: "👜", board: "⬛", drink: "🥤", meteor: "🌠", orbit: "🛰️",
+  knee: "🧎", aunt: "👱‍♀️", uncle: "🧔", cousin: "👫", spinach: "🍃", buffalo: "🐃",
   // 正餐
   breakfast: "🍳", lunch: "🍱", rice: "🍚", noodles: "🍜", bread: "🍞", egg: "🥚", salad: "🥗",
   sandwich: "🥪", dumpling: "🥟", pancake: "🥞", pizza: "🍕", beef: "🥩", porridge: "🥣",
@@ -53,6 +55,7 @@ const wordFixes = {
   microphone: "🎤", note: "🎼", rhythm: "🪘", band: "🎷",
   knife: "🔪",
   ...drawn,
+  ...drawnIcons,
   carpet: drawn.rug,
   dresser: drawn.drawer,
 };

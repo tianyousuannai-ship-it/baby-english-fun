@@ -1,4 +1,4 @@
-import { fixedIconFor } from "./icon-fixes.js?v=20261221-1";
+import { fixedIconFor } from "./icon-fixes.js?v=20261221-4";
 
 const table = fixedIconFor("table", "home");
 

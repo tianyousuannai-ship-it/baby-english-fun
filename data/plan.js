@@ -172,4 +172,13 @@ export const lookAlikes = [
   ["cake", "pancake"],
   ["firefighter", "fire truck"],
   ["farmer", "cook", "teacher", "doctor", "pilot", "police officer", "astronaut", "mom", "dad"],
+  ["head", "face", "hair", "shoulder", "stomach", "back", "sit", "jump", "run", "walk", "stand"],
+  ["dress", "skirt"],
+  ["shirt", "sweater", "jacket", "coat", "pajamas"],
+  ["raspberry", "strawberry", "blueberry", "cherry", "grape"],
+  ["plum", "eggplant", "grape", "blueberry"],
+  ["cabbage", "lettuce", "broccoli", "cauliflower", "celery", "spinach"],
+  ["jelly", "pudding"],
+  ["shake", "soda", "juice", "smoothie"],
+  ["foot", "toe"],
 ];

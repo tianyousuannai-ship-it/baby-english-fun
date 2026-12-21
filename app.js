@@ -1,9 +1,9 @@
-import { buildWordBank, baseCategories } from "./data/vocabulary.js?v=20261221-1";
+import { buildWordBank, baseCategories } from "./data/vocabulary.js?v=20261221-4";
 import { sentenceFor } from "./data/sentences.js?v=20261221-2";
 import { phraseGroups } from "./data/phrases.js?v=20261221-2";
-import { dailyPlan, storyWorlds, lookAlikes } from "./data/plan.js?v=20261221-2";
+import { dailyPlan, storyWorlds, lookAlikes } from "./data/plan.js?v=20261221-4";
 import { songs } from "./data/songs.js?v=20261221-2";
-import { stories } from "./data/stories.js?v=20261221-2";
+import { stories } from "./data/stories.js?v=20261221-4";
 import { learnedFromPlan, pickReview, updateLearned } from "./review.js?v=20261221-2";
 import {
   listVoices, onVoicesChanged, pickVoice, setSoundEnabled, setVoiceStyle, sounds, speak, stopSpeaking,

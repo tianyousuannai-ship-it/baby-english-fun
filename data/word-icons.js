@@ -1,5 +1,5 @@
 import { extraWordIcons } from "./extra-word-icons.js";
-import { fixedIconFor } from "./icon-fixes.js?v=20261221-1";
+import { fixedIconFor } from "./icon-fixes.js?v=20261221-4";
 
 // Generated from an MIT-licensed emoji keyword library, with child-friendly overrides.
 export const wordIcons = {
