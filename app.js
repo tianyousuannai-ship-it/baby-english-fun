@@ -504,6 +504,11 @@ function currentStory() {
   return stories.find((story) => story.key === state.storyKey) || stories[0];
 }
 
+// 翻页按钮放在卡片左右两边，平板上两只手的拇指正好够得着。
+function sideButton(side, action, label, disabled = false) {
+  return `<button class="side-btn ${side}" data-action="${action}" aria-label="${label}" ${disabled ? "disabled" : ""}><b aria-hidden="true">${side === "prev" ? "‹" : "›"}</b><span>${label}</span></button>`;
+}
+
 function renderStory() {
   const story = currentStory();
   const total = story.pages.length;
@@ -530,13 +535,11 @@ function renderStory() {
         <strong>${story.emoji} ${escapeHtml(story.titleZh)}</strong>
         <span>${Math.min(state.storyPage + 1, total)} / ${total}</span>
       </header>
-      ${body}
-      <nav class="card-switcher story-nav" aria-label="翻页">
-        <button data-action="story-prev" ${state.storyPage === 0 ? "disabled" : ""}>‹ 上一页</button>
-        ${page
-          ? '<button class="random-card" data-action="story-next">下一页 ›</button>'
-          : '<button class="random-card" data-action="open-stories">换个故事</button>'}
-      </nav>
+      <div class="side-nav">
+        ${sideButton("prev", "story-prev", "上一页", state.storyPage === 0)}
+        ${body}
+        ${page ? sideButton("next", "story-next", "下一页") : sideButton("next", "open-stories", "换个故事")}
+      </div>
     </main>
   `;
 }
@@ -672,6 +675,8 @@ function renderWordCard() {
         <button class="back-button" data-action="back-to-category">‹ ${escapeHtml(word.categoryLabelZh)}</button>
         <span>${index + 1} / ${words.length}</span>
       </header>
+      <div class="side-nav">
+      ${sideButton("prev", "previous-card", "上一张", index === 0)}
       <button class="learning-flashcard" data-action="speak-word" data-word-id="${word.id}" aria-label="播放 ${escapeHtml(word.en)} 的发音">
         <p class="eyebrow">Tap to listen · 点卡片听发音</p>
         <div class="flashcard-art" role="img" aria-label="${escapeHtml(word.en)}">${word.emoji}</div>
@@ -680,10 +685,10 @@ function renderWordCard() {
         <p class="word-sentence">${escapeHtml(sentenceFor(word))}</p>
         <span class="listen-button">🔊 点卡片再听一次</span>
       </button>
-      <nav class="card-switcher" aria-label="切换单词卡">
-        <button data-action="previous-card" ${index === 0 ? "disabled" : ""}>‹ 上一张</button>
-        <button class="random-card" data-action="random-card">换一张</button>
-        <button data-action="next-card" ${index === words.length - 1 ? "disabled" : ""}>下一张 ›</button>
+      ${sideButton("next", "next-card", "下一张", index === words.length - 1)}
+      </div>
+      <nav class="card-switcher" aria-label="随机换卡">
+        <button class="random-card" data-action="random-card">🎲 随便换一张</button>
       </nav>
     </main>
   `;
