@@ -1,16 +1,16 @@
-const CACHE_NAME = "baby-english-shell-v20261229-1";
+const CACHE_NAME = "baby-english-shell-v20261229-2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css?v=20261221-1",
-  "./app.js?v=20261229-1",
+  "./app.js?v=20261229-2",
   "./data/vocabulary.js?v=20261221-4",
   "./data/phrases.js?v=20261221-2",
   "./data/word-icons.js?v=20261221-4",
   "./data/icon-fixes.js?v=20261221-4",
   "./data/drawn-icons.js?v=20261221-4",
   "./data/sentences.js?v=20261221-2",
-  "./play.css?v=20261229-1",
+  "./play.css?v=20261229-2",
   "./audio.js?v=20261221-3",
   "./review.js?v=20261221-2",
   "./data/plan.js?v=20261221-4",
@@ -27,7 +27,7 @@ const APP_SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: "reload" })))).then(() => self.skipWaiting())
   );
 });
 

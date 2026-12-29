@@ -338,6 +338,55 @@ function isInstalled() {
   return window.matchMedia?.("(display-mode: standalone)")?.matches || window.navigator.standalone;
 }
 
+const REFRESH_KEY = "baby-english-refreshed-from";
+let refreshing = false;
+
+// 等新版的离线文件全部下载好
+function waitForWorker(worker) {
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error("timeout")), 30000);
+    const check = () => {
+      if (worker.state !== "activated" && worker.state !== "redundant") return;
+      window.clearTimeout(timer);
+      if (worker.state === "activated") resolve();
+      else reject(new Error("install failed"));
+    };
+    worker.addEventListener("statechange", check);
+    check();
+  });
+}
+
+async function refreshApp() {
+  if (refreshing) return;
+  refreshing = true;
+  render();
+  showToast("正在检查新版…");
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration();
+    if (registration) {
+      await registration.update();
+      const worker = registration.installing || registration.waiting;
+      if (worker) await waitForWorker(worker);
+    } else {
+      await fetch("./index.html", { cache: "reload" });
+    }
+    sessionStorage.setItem(REFRESH_KEY, import.meta.url);
+    window.location.reload();
+  } catch {
+    // 没网时不重新打开，免得正在用的页面打不开
+    refreshing = false;
+    render();
+    showToast("没连上网络，等一会儿再试");
+  }
+}
+
+function showRefreshResult() {
+  const from = sessionStorage.getItem(REFRESH_KEY);
+  if (!from) return;
+  sessionStorage.removeItem(REFRESH_KEY);
+  showToast(from === import.meta.url ? "已经是最新版啦" : "换成最新版啦");
+}
+
 function renderTopBar() {
   return `
     <header class="topbar">
@@ -353,7 +402,12 @@ function renderTopBar() {
         <span>🔥 ${currentStreak()} 天</span>
         <span>Day ${activeDay()}</span>
       </div>
-      <button class="parent-link" data-action="toggle-parent">家长区</button>
+      <div class="top-actions">
+        <button class="refresh-btn ${refreshing ? "spinning" : ""}" data-action="refresh-app" aria-label="刷新，换成最新版" title="刷新">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 5v5h-5M19.400 10A8 8 0 1 0 20 13.500" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="parent-link" data-action="toggle-parent">家长区</button>
+      </div>
     </header>
   `;
 }
@@ -1514,6 +1568,7 @@ function bindEvents() {
     if (action === "set-voice") element.addEventListener("change", (event) => changeVoice("voice", event.target.value));
     if (action === "set-rate") element.addEventListener("change", (event) => changeVoice("rate", Number(event.target.value)));
     if (action === "set-pitch") element.addEventListener("change", (event) => changeVoice("pitch", Number(event.target.value)));
+    if (action === "refresh-app") element.addEventListener("click", refreshApp);
     if (action === "try-voice") element.addEventListener("click", tryVoice);
     if (action === "set-sound") {
       element.addEventListener("change", (event) => {
@@ -1633,6 +1688,7 @@ function init() {
   onVoicesChanged(() => state.parentOpen && render());
   refreshWordBank();
   render();
+  showRefreshResult();
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js?v=20260912-1").catch(() => {});
   }
